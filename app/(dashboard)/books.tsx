@@ -7,10 +7,16 @@ import { useBooks } from "../../hooks/useBooks";
 import { useUser } from "../../hooks/useUser";
 import ThemedCard from "../../components/ThemedCard";
 import { Colors } from "../../constants/colors";
+import { useRouter } from "expo-router";
 
 const Books = () => {
     const { fetchBooks, books, setBooks, subscribeToBooks } = useBooks();
     const { user } = useUser();
+    const router = useRouter();
+
+    function navigateToBookDetailsPage(bookId: string) {
+        router.push(`/books/${bookId}`);
+    }
 
     useEffect(() => {
         const unsubscribe = subscribeToBooks();
@@ -38,7 +44,7 @@ const Books = () => {
                 data={books}
                 keyExtractor={(book) => book.$id}
                 renderItem={({ item: book }) => (
-                    <Pressable>
+                    <Pressable onPress={() => navigateToBookDetailsPage(book.$id)}>
                         <ThemedCard style={styles.card}>
                             <ThemedText title>{book.title}</ThemedText>
                             <ThemedText>Written by: {book.author}</ThemedText>
