@@ -38,7 +38,6 @@ const Books = () => {
             <ThemedText title style={styles.heading}>
                 Your Reading List
             </ThemedText>
-            <Spacer />
 
             <FlatList
                 data={books}
@@ -61,7 +60,6 @@ export default Books;
 const styles = StyleSheet.create({
     container: { flex: 1, alignItems: "stretch" },
     heading: { fontWeight: "bold", fontSize: 18, textAlign: "center" },
-    list: { marginTop: 40 },
     card: {
         width: "90%",
         marginHorizontal: "5%",

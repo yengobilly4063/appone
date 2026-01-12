@@ -38,6 +38,12 @@ export function useBooks() {
 
     async function fetchBookById(id: string) {
         try {
+            const response = await appwriteTablesDb.getRow({
+                ...generateBooksTableOPtions(),
+                rowId: id,
+            });
+
+            return response as unknown as Book;
         } catch (error: any) {
             console.log(error.message);
             throw new Error(error?.message ?? "Books fetch by ID failed");
@@ -67,6 +73,7 @@ export function useBooks() {
     }
     async function deleteBook(id: string) {
         try {
+            await appwriteTablesDb.deleteRow({ ...generateBooksTableOPtions(), rowId: id });
         } catch (error: any) {
             console.log(error.message);
             throw new Error(error?.message ?? "Book deletion failed");
