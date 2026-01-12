@@ -8,7 +8,7 @@ const ThemedCard: React.FC<ThemedCardProps> = ({ style, children, ...props }) =>
     const { theme } = useTheme();
 
     return (
-        <View style={[{ backgroundColor: theme.background }, styles.card, style]} {...props}>
+        <View style={[{ backgroundColor: theme.uiBackground }, styles.card, style]} {...props}>
             {children}
         </View>
     );

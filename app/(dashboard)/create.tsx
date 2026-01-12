@@ -8,6 +8,7 @@ import { useKeyboard } from "../../hooks/useKeyboard";
 import { useRouter } from "expo-router";
 import { useBooks } from "../../hooks/useBooks";
 import ThemedTextInput from "../../components/ThemedTextInput";
+import { useUser } from "../../hooks/useUser";
 
 const Create = () => {
     const [title, setTitle] = useState<string>("");
@@ -17,13 +18,28 @@ const Create = () => {
     const router = useRouter();
     const { createBook } = useBooks();
     const { dismissKeyboard } = useKeyboard();
+    const { user } = useUser();
 
-    function handleSubmit() {
+    function resetFields() {
+        setAuthor("");
+        setTitle("");
+        setDescription("");
+    }
+
+    async function handleSubmit() {
+        if (!title.trim() || !author.trim() || !description.trim()) return;
+
         try {
-            console.log("Creating book...");
             setLoading(true);
-        } catch (error) {
-            // set error message
+
+            await createBook({ title, author, description, userId: user?.$id });
+            // reset fields
+            resetFields();
+
+            // redirect user
+            router.replace("/books");
+        } catch (error: any) {
+            console.log(error?.message);
         } finally {
             setLoading(false);
         }
@@ -55,14 +71,18 @@ const Create = () => {
 
                 {/* description */}
                 <ThemedTextInput
-                    style={styles.input}
+                    style={[styles.input, styles.multiline]}
                     placeholder="Book Description"
                     value={description}
                     onChangeText={setDescription}
                     multiline={true}
                 />
 
-                <ThemedButton onPress={handleSubmit} disabled={loading}>
+                <ThemedButton
+                    textStyle={styles.createBtn}
+                    onPress={handleSubmit}
+                    disabled={loading}
+                >
                     {loading ? "Saving..." : "Create Book"}
                 </ThemedButton>
             </ThemedView>
@@ -75,5 +95,7 @@ export default Create;
 const styles = StyleSheet.create({
     container: { flex: 1, justifyContent: "center", alignItems: "center" },
     heading: { fontWeight: "bold", fontSize: 18, textAlign: "center" },
-    input: { width: "80%", marginBottom: 10 },
+    input: { width: "80%", marginBottom: 10, textAlign: "left" },
+    createBtn: { color: "#fff" },
+    multiline: { padding: 20, borderRadius: 6, minHeight: 100, marginHorizontal: 40 },
 });

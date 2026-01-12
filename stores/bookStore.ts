@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 export type Book = {
-    id: string;
+    $id: string;
     title: string;
     description: string;
     author: string;

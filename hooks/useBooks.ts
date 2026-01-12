@@ -1,7 +1,7 @@
-import { Permission, Role } from "react-native-appwrite";
+import { Permission, Query, Role } from "react-native-appwrite";
 import { appConfig } from "../constants/config";
-import { appwriteTablesDb, AppWriteID } from "../lib/appwrite";
-import { bookStore, CreateUpdateBookDto } from "../stores/bookStore";
+import { appwriteTablesDb, AppWriteID, appwriteClient } from "../lib/appwrite";
+import { Book, bookStore, CreateUpdateBookDto } from "../stores/bookStore";
 import { useUser } from "./useUser";
 import { checkEntity } from "./useError";
 
@@ -22,6 +22,14 @@ export function useBooks() {
 
     async function fetchBooks() {
         try {
+            checkEntity(user, "User must be logged in to create a book");
+
+            const response = await appwriteTablesDb.listRows({
+                ...generateBooksTableOPtions(),
+                queries: [Query.equal("userId", user?.$id)],
+            });
+
+            setBooks(response.rows as unknown as Book[]);
         } catch (error: any) {
             console.log(error.message);
             throw new Error(error?.message ?? "Books fetch failed");
@@ -40,7 +48,7 @@ export function useBooks() {
         try {
             checkEntity(user, "User must be logged in to create a book");
 
-            const newBook = await appwriteTablesDb.createRow({
+            await appwriteTablesDb.createRow({
                 ...generateBooksTableOPtions(),
                 data: {
                     ...input,
@@ -73,5 +81,45 @@ export function useBooks() {
         }
     }
 
-    return { books, setBooks, fetchBooks, fetchBookById, createBook, updateBook, deleteBook };
+    function subscribeToBooks() {
+        const {
+            appwrite: { databaseId, bookTableId },
+        } = appConfig;
+        const channel = `databases.${databaseId}.tables.${bookTableId}.rows`;
+
+        return appwriteClient.subscribe(channel, (response) => {
+            const event = response.events[0];
+            const payload = response.payload as Book;
+
+            if (!payload) return;
+
+            // CREATE event
+            if (event.includes(".create")) {
+                setBooks([...books, payload as unknown as Book]);
+            }
+
+            // UPDATE event
+            if (event.includes(".update")) {
+                const newBooks = books.map((book) => (book.$id === payload.$id ? payload : book));
+                setBooks(newBooks);
+            }
+
+            // DELETE event
+            if (event.includes(".delete")) {
+                const newBooks = books.filter((book) => book.$id !== payload.$id);
+                setBooks(newBooks);
+            }
+        });
+    }
+
+    return {
+        books,
+        setBooks,
+        fetchBooks,
+        fetchBookById,
+        createBook,
+        updateBook,
+        deleteBook,
+        subscribeToBooks,
+    };
 }
