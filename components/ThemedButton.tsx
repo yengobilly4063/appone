@@ -1,6 +1,7 @@
 import { Pressable, PressableProps, StyleProp, StyleSheet, Text, TextStyle } from "react-native";
 import React from "react";
 import { useTheme } from "../hooks/useTheme";
+import ThemedText from "./ThemedText";
 
 type ThemedButtonProps = {
     textStyle?: StyleProp<TextStyle>;
@@ -27,7 +28,9 @@ const ThemedButton: React.FC<ThemedButtonProps> = ({
             ]}
             {...props}
         >
-            <Text style={[styles.text, textStyle]}>{children ?? text}</Text>
+            <ThemedText style={[styles.text, textStyle]} bottom={false}>
+                {children ?? text}
+            </ThemedText>
         </Pressable>
     );
 };

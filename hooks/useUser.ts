@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { userContext } from "../contexts/userContext";
+import { userStore } from "../stores/userStore";
 import { appwriteAccount, AppWriteID } from "../lib/appwrite";
 
 type LoginRegister = {
@@ -8,7 +8,7 @@ type LoginRegister = {
 };
 
 export function useUser() {
-    const { user, login, logout, setUser, isAuthChecked, setIsAuthChecked } = userContext();
+    const { user, login, logout, setUser, isAuthChecked, setIsAuthChecked } = userStore();
     const router = useRouter();
 
     async function loginUser(input: LoginRegister) {
@@ -39,10 +39,6 @@ export function useUser() {
                 password,
                 name: "New user",
             });
-
-            // removed for context
-            // register(newUser);
-            // await loginUser(input);
 
             if (newUser) {
                 router.push("/login");

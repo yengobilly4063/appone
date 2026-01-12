@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 type User = {
+    $id: string;
     email?: string;
 };
 
@@ -14,7 +15,7 @@ type UserStore = {
     logout: () => void;
 };
 
-export const userContext = create<UserStore>()((set) => ({
+export const userStore = create<UserStore>()((set) => ({
     user: null,
     isAuthChecked: false,
     setIsAuthChecked: (isChecked) => set({ isAuthChecked: isChecked }),
